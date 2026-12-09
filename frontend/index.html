@@ -503,12 +503,20 @@
 
     
     <script>
-      
+        // CONFIGURATION - UPDATE THESE FOR YOUR DEPLOYMENT
         window.APP_CONFIG = {
-            API_BASE_URL: 'https://your-backend-url.hf.space', 
-            CUSTOM_DOMAIN: 'plagiarism.yourdomain.com', 
-            ADMIN_PASSWORD_HASH: 'sha256:your_hashed_password_here', 
-            MAX_FILE_SIZE: 10 * 1024 * 1024, 
+            // ⚠️ ISI SETELAH DEPLOY BACKEND KE RENDER:
+            //   https://turnity-backend.onrender.com
+            API_BASE_URL: 'https://your-backend.onrender.com',
+
+            // Domain kustom GitHub Pages Anda
+            CUSTOM_DOMAIN: 'cekplagiarsm.kelasdata.my.id',
+
+            // Hash password admin (opsional)
+            // Generate: echo -n "password_anda" | sha256sum
+            ADMIN_PASSWORD_HASH: 'sha256:your_hashed_password_here',
+
+            MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
             SUPPORTED_TYPES: ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain']
         };
     </script>

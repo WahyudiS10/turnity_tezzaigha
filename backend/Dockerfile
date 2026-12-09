@@ -22,9 +22,9 @@ COPY backend/ .
 RUN useradd -m appuser && chown -R appuser:appuser /app
 USER appuser
 
-# Hugging Face Spaces uses PORT env; Render uses default 8080.
-ENV PORT=7860
-EXPOSE 7860
+# Render Web Service uses PORT 8080
+ENV PORT=8080
+EXPOSE 8080
 
 # Start server (0.0.0.0 required in containers)
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860", "--workers", "1"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1"]
