@@ -83,7 +83,7 @@
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen font-sans antialiased">
-    <!-- Navigation -->
+  
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
@@ -97,9 +97,7 @@
                     <span class="text-xs font-medium px-2 py-0.5 bg-primary-50 text-primary-700 rounded-full">Open Source</span>
                 </div>
                 <div class="flex items-center gap-4">
-                    <a href="https://github.com" target="_blank" class="text-slate-500 hover:text-primary-600 transition-colors" aria-label="GitHub Repository">
-                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-                    </a>
+                   
                     <button id="themeToggle" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors" aria-label="Toggle theme">
                         <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                         <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
@@ -109,9 +107,9 @@
         </div>
     </nav>
 
-    <!-- Main Content -->
+  
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Hero Section -->
+       
         <section class="text-center mb-12 animate-fade-in">
             <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-4">Deteksi Plagiarisme <span class="text-primary-600">Akurat & Cepat</span></h1>
             <p class="text-lg sm:text-xl text-slate-600 max-w-3xl mx-auto mb-8">Pindai dokumen Anda terhadap jutaan paper akademik, jurnal, dan repositori web. Dibangun dengan arsitektur modern, open-source, dan gratis selamanya.</p>
@@ -135,7 +133,7 @@
             </div>
         </section>
 
-        <!-- Tab Navigation -->
+      
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-fade-in" style="animation-delay: 0.1s;">
             <div class="border-b border-slate-200">
                 <nav class="flex -mb-px" aria-label="Tabs">
@@ -144,12 +142,12 @@
                 </nav>
             </div>
 
-            <!-- Tab: Check Plagiarism -->
+         
             <div id="panelCheck" class="p-6 sm:p-8" role="tabpanel">
                 <div class="grid lg:grid-cols-3 gap-6">
-                    <!-- Input Panel -->
+                 
                     <div class="lg:col-span-2 space-y-6">
-                        <!-- Text Input -->
+                      
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-2">Teks untuk Diperiksa</label>
                             <textarea id="textInput" rows="12" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all font-mono text-sm resize-y placeholder-slate-400" placeholder="Tempelkan teks di sini... (minimal 50 karakter)"></textarea>
@@ -159,7 +157,7 @@
                             </div>
                         </div>
 
-                        <!-- File Upload -->
+                      
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-2">Atau Unggah File</label>
                             <div id="dropZone" class="drop-zone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center transition-all cursor-pointer relative" role="button" tabindex="0" aria-label="Drop zone for file upload">
@@ -188,7 +186,7 @@
                             </div>
                         </div>
 
-                        <!-- Options -->
+                     
                         <div class="flex flex-wrap items-center gap-4 p-4 bg-slate-50 rounded-xl">
                             <div class="flex items-center gap-2">
                                 <input type="checkbox" id="checkLocal" class="w-4 h-4 text-primary-600 border-slate-300 rounded focus:ring-primary-500 checked:bg-primary-600" checked>
@@ -208,7 +206,7 @@
                             </div>
                         </div>
 
-                        <!-- Action Buttons -->
+                      
                         <div class="flex flex-wrap items-center gap-4 pt-2">
                             <button id="btnCheck" class="flex-1 sm:flex-none px-8 py-3.5 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-700 focus:ring-4 focus:ring-primary-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                                 <svg class="w-5 h-5 mr-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -220,7 +218,7 @@
                         </div>
                     </div>
 
-                    <!-- Progress / Status Panel -->
+                   
                     <div class="lg:col-span-1">
                         <div class="bg-gradient-to-br from-primary-50 to-primary-100 rounded-2xl p-6 h-full sticky top-24">
                             <h3 class="font-semibold text-slate-900 mb-4 flex items-center gap-2">
@@ -265,14 +263,14 @@
                 </div>
             </div>
 
-            <!-- Tab: Admin Repository -->
+          
             <div id="panelAdmin" class="p-6 sm:p-8 hidden" role="tabpanel">
                 <div class="mb-6">
                     <h2 class="text-2xl font-bold text-slate-900 mb-2">Manajemen Repositori Lokal</h2>
                     <p class="text-slate-600">Unggah dokumen internal (skripsi, makalah, jurnal) ke database untuk dicocokkan dalam pemeriksaan mendatang. Dilindungi password admin.</p>
                 </div>
 
-                <!-- Auth Section -->
+               
                 <div id="adminAuth" class="bg-white border border-slate-200 rounded-2xl p-6 max-w-md">
                     <h3 class="text-lg font-semibold text-slate-900 mb-4">Autentikasi Admin</h3>
                     <div class="space-y-4">
@@ -285,9 +283,9 @@
                     <p id="authError" class="mt-3 text-sm text-danger-600 hidden"></p>
                 </div>
 
-                <!-- Admin Panel (Hidden until auth) -->
+            
                 <div id="adminPanel" class="hidden space-y-6">
-                    <!-- Upload Document -->
+                 
                     <div class="bg-white border border-slate-200 rounded-2xl p-6">
                         <h3 class="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
                             <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
@@ -330,7 +328,7 @@
                         </form>
                     </div>
 
-                    <!-- Document List -->
+                   
                     <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
                         <div class="p-4 border-b border-slate-200 flex items-center justify-between">
                             <h3 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
@@ -354,7 +352,7 @@
                                     </tr>
                                 </thead>
                                 <tbody id="docTableBody" class="divide-y divide-slate-200">
-                                    <!-- Rows injected here -->
+                                 
                                 </tbody>
                             </table>
                         </div>
@@ -374,7 +372,7 @@
         </div>
     </main>
 
-    <!-- Results Modal / Section -->
+  
     <section id="resultsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden animate-fade-in">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -390,12 +388,12 @@
             </div>
         </div>
 
-        <!-- Summary Cards -->
+     
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="summaryCards">
-            <!-- Injected by JS -->
+           
         </div>
 
-        <!-- Detail Tabs -->
+      
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="border-b border-slate-200 overflow-x-auto">
                 <nav class="flex min-w-max" aria-label="Result tabs">
@@ -407,12 +405,12 @@
             </div>
 
             <div class="p-6">
-                <!-- Overview Tab -->
+              
                 <div id="resultOverview" class="result-tab-panel space-y-6">
                     <div class="bg-slate-50 rounded-xl p-6">
                         <h3 class="font-semibold text-slate-900 mb-4">Analisis Keseluruhan</h3>
                         <div id="overviewContent" class="prose prose-slate max-w-none text-slate-700">
-                            <!-- Injected -->
+                          
                         </div>
                     </div>
                     <div class="bg-primary-50 border border-primary-200 rounded-xl p-6">
@@ -421,15 +419,15 @@
                             Rekomendasi
                         </h3>
                         <div id="recommendations" class="text-primary-800 space-y-2">
-                            <!-- Injected -->
+                         
                         </div>
                     </div>
                 </div>
 
-                <!-- Sources Tab -->
+           
                 <div id="resultSources" class="result-tab-panel hidden space-y-4">
                     <div id="sourcesList" class="space-y-3">
-                        <!-- Injected -->
+                       
                     </div>
                     <div id="sourcesEmpty" class="text-center py-12 hidden">
                         <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -437,7 +435,7 @@
                     </div>
                 </div>
 
-                <!-- Document Tab -->
+              
                 <div id="resultDocument" class="result-tab-panel hidden">
                     <div class="bg-slate-50 rounded-xl p-4 mb-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -453,11 +451,11 @@
                         </div>
                     </div>
                     <div id="documentContent" class="prose prose-slate max-w-none scrollbar-thin max-h-[600px] overflow-y-auto p-4 bg-white border border-slate-200 rounded-xl">
-                        <!-- Injected -->
+                     
                     </div>
                 </div>
 
-                <!-- Side-by-Side Tab -->
+              
                 <div id="resultSideBySide" class="result-tab-panel hidden">
                     <div class="grid lg:grid-cols-2 gap-4">
                         <div class="bg-slate-50 rounded-xl p-4">
@@ -477,10 +475,10 @@
         </div>
     </section>
 
-    <!-- Toast Container -->
+  
     <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2" aria-live="polite"></div>
 
-    <!-- Footer -->
+   
     <footer class="border-t border-slate-200 mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div class="grid md:grid-cols-3 gap-8 text-center md:text-left">
@@ -498,28 +496,19 @@
                 </div>
             </div>
             <div class="mt-8 pt-8 border-t border-slate-200 text-center text-sm text-slate-500">
-                <p>Dibangun dengan ❤️ untuk komunitas akademik Indonesia</p>
+                <p>Coder : Tezzaigha24 | Dibangun untuk komunitas akademik Indonesia</p>
             </div>
         </div>
     </footer>
 
-    <!-- Configuration Script -->
+    
     <script>
-        // CONFIGURATION - UPDATE THESE FOR YOUR DEPLOYMENT
+      
         window.APP_CONFIG = {
-            // ⚠️ ISI INI SETELAH DEPLOY BACKEND KE HUGGING FACE SPACES / RENDER
-            // Contoh: 'https://username-turnity-backend.hf.space' atau 'https://turnity-backend.onrender.com'
-            // Tanpa trailing slash (/)
-            API_BASE_URL: 'https://your-backend-url.hf.space',
-
-            // Domain kustom GitHub Pages Anda (sudah diset di repositori)
-            CUSTOM_DOMAIN: 'cekplagiarsm.kelasdata.my.id',
-
-            // Hash password admin (opsional, untuk verifikasi client-side)
-            // Generate: echo -n "password_anda" | sha256sum
-            ADMIN_PASSWORD_HASH: 'sha256:your_hashed_password_here',
-
-            MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
+            API_BASE_URL: 'https://your-backend-url.hf.space', 
+            CUSTOM_DOMAIN: 'plagiarism.yourdomain.com', 
+            ADMIN_PASSWORD_HASH: 'sha256:your_hashed_password_here', 
+            MAX_FILE_SIZE: 10 * 1024 * 1024, 
             SUPPORTED_TYPES: ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain']
         };
     </script>
