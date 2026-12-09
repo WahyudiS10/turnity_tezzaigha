@@ -257,6 +257,8 @@ Implementasi sistem deteksi plagiarisme memerlukan kombinasi antara pemrosesan b
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 180000);
+    // Reset stale result from previous check so report always shows current data
+    state.lastResult = null;
     try {
       // simulate progress while request is in flight
       const progressTimer = setInterval(() => {
@@ -432,12 +434,19 @@ Implementasi sistem deteksi plagiarisme memerlukan kombinasi antara pemrosesan b
 
   // ---------- Download report ----------
   function downloadReport() {
-    if (!state.lastResult) return;
+    if (!state.lastResult) {
+      showToast('Belum ada hasil untuk diunduh.', 'warning');
+      return;
+    }
     const d = state.lastResult;
+    const checkedText = d.original_text || $('#textInput').value || '(tidak ada teks)';
     const parts = [];
     parts.push('LAPORAN PLAGIARISM CHECKER');
     parts.push('===');
-    parts.push('Tanggal : ' + new Date().toLocaleString('id-ID'));
+    parts.push('Tanggal    : ' + new Date().toLocaleString('id-ID'));
+    parts.push('Teks yang diperiksa:');
+    parts.push('--- ' + checkedText.slice(0, 200) + (checkedText.length > 200 ? '...' : '') + ' ---');
+    parts.push('');
     parts.push('Skor    : ' + (d.total_similarity || 0) + '%');
     parts.push('Sumber  : ' + (d.source_count || 0));
     parts.push('');
@@ -448,6 +457,10 @@ Implementasi sistem deteksi plagiarisme memerlukan kombinasi antara pemrosesan b
       parts.push((i + 1) + '. ' + (s.title || s.label) + ' (' + (s.similarity || 0) + '%)');
       parts.push('   ' + (s.url || s.doi || '') + ' [' + (s.source_name || s.api || '') + ']');
     });
+    parts.push('');
+    parts.push('DISCLAIMER');
+    parts.push('- Laporan ini dihasilkan otomatis oleh Plagiarism Checker open source.');
+    parts.push('- Skor kemiripan bersifat indikatif, bukan pengganti pemeriksaan manual.');
     const blob = new Blob([parts.join('\n')], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
