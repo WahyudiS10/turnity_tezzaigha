@@ -507,9 +507,18 @@
     <script>
         // CONFIGURATION - UPDATE THESE FOR YOUR DEPLOYMENT
         window.APP_CONFIG = {
-            API_BASE_URL: 'https://your-backend-url.hf.space', // UPDATE: Your Hugging Face Spaces / Render URL
-            CUSTOM_DOMAIN: 'plagiarism.yourdomain.com', // UPDATE: Your custom domain
-            ADMIN_PASSWORD_HASH: 'sha256:your_hashed_password_here', // UPDATE: Generate with `echo -n "yourpassword" | sha256sum`
+            // ⚠️ ISI INI SETELAH DEPLOY BACKEND KE HUGGING FACE SPACES / RENDER
+            // Contoh: 'https://username-turnity-backend.hf.space' atau 'https://turnity-backend.onrender.com'
+            // Tanpa trailing slash (/)
+            API_BASE_URL: 'https://your-backend-url.hf.space',
+
+            // Domain kustom GitHub Pages Anda (sudah diset di repositori)
+            CUSTOM_DOMAIN: 'cekplagiarsm.kelasdata.my.id',
+
+            // Hash password admin (opsional, untuk verifikasi client-side)
+            // Generate: echo -n "password_anda" | sha256sum
+            ADMIN_PASSWORD_HASH: 'sha256:your_hashed_password_here',
+
             MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
             SUPPORTED_TYPES: ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain']
         };
