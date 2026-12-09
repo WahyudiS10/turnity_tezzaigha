@@ -505,9 +505,10 @@
     <script>
         // CONFIGURATION - UPDATE THESE FOR YOUR DEPLOYMENT
         window.APP_CONFIG = {
-            // ⚠️ ISI SETELAH DEPLOY BACKEND KE RENDER:
-            //   https://turnity-backend.onrender.com
-            API_BASE_URL: 'https://your-backend.onrender.com',
+            // ⚠️ ISI SETELAH DEPLOY BACKEND KE CLOUDFLARE WORKERS:
+            //   https://turnity-worker.<your-subdomain>.workers.dev
+            // Atau custom domain: https://api.yourdomain.com
+            API_BASE_URL: 'https://turnity-worker.wahyoedi.workers.dev',
 
             // Domain kustom GitHub Pages Anda
             CUSTOM_DOMAIN: 'cekplagiarsm.kelasdata.my.id',

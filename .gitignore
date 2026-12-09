@@ -15,6 +15,11 @@ dist/
 .next/
 .cache/
 
+# Cloudflare Worker
+worker/node_modules/
+worker/dist/
+worker/.dev.vars
+
 # Secrets / environment
 .env
 .env.*

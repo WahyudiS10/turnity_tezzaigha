@@ -1,0 +1,34 @@
+# Cloudflare Workers - Turnity Backend
+name = "turnity-worker"
+main = "src/index.ts"
+compatibility_date = "2024-09-01"
+
+# Free tier: 100K requests/day, 10ms CPU per invocation
+[vars]
+MIN_SIMILARITY_PCT = "15"
+TOP_K_SOURCES = "10"
+SHINGLE_N = "3"
+ADMIN_PASSWORD = "masuksaja04"
+CORS_ORIGINS = "https://WahyudiS10.github.io/turnityn_tezzaigha,https://cekplagiarsm.kelasdata.my.id,https://WahyudiS10.github.io"
+
+# Supabase (PostgreSQL + pgvector)
+# Supabase provides PostgREST + HTTP API, so we don't need raw DATABASE_URL
+SUPABASE_URL = ""
+SUPABASE_KEY = ""
+
+# API keys (optional, all work without keys)
+OPENALEX_API_KEY = ""
+SEMANTIC_SCHOLAR_API_KEY = ""
+CROSSREF_API_KEY = ""
+CROSSREF_MAILTO = "you@example.com"
+
+# R2 bucket for document storage (optional)
+# [r2_buckets]
+# bucket_name = "documents"
+# binding = "DOCS"
+
+# Durable Objects for rate limiting / job queues
+# [durable_objects]
+# namespaces = [
+#   { name = "rate_limit", class_name = "RateLimiter" }
+# ]
