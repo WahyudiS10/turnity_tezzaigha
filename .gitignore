@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+env/
+venv/
+venv-*/
+.python-version
+
+# Node / Frontend
+node_modules/
+build/
+dist/
+.next/
+.cache/
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+
+# Database / vector data
+*.db
+*.sqlite3
+*.vector
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Logs & temp
+*.log
+tmp/
+temp/

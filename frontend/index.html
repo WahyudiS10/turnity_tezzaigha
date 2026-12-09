@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Plagiarism Checker - Open Source Turnitin Alternative">
+    <title>Plagiarism Checker | Open Source Similarity Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        success: {
+                            50: '#f0fdf4',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                        },
+                        warning: {
+                            50: '#fffbeb',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        danger: {
+                            50: '#fef2f2',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .animate-pulse-ring { animation: pulse-ring 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        .skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+        .highlight-low { background-color: #dcfce7; border-radius: 2px; padding: 0 2px; }
+        .highlight-medium { background-color: #fef08a; border-radius: 2px; padding: 0 2px; }
+        .highlight-high { background-color: #fecaca; border-radius: 2px; padding: 0 2px; }
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .drop-zone.active { border-color: #0ea5e9; background-color: #f0f9ff; }
+        .tab-btn { position: relative; }
+        .tab-btn::after { content: ''; position: absolute; bottom: -1px; left: 50%; width: 0; height: 2px; background: #0ea5e9; transition: width 0.3s ease, left 0.3s ease; }
+        .tab-btn.active::after { width: 100%; left: 0; }
+        .progress-bar { transition: width 0.5s ease-out; }
+        .toast { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans antialiased">
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold text-slate-900">Plagiarism Checker</span>
+                    <span class="text-xs font-medium px-2 py-0.5 bg-primary-50 text-primary-700 rounded-full">Open Source</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="https://github.com" target="_blank" class="text-slate-500 hover:text-primary-600 transition-colors" aria-label="GitHub Repository">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    </a>
+                    <button id="themeToggle" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors" aria-label="Toggle theme">
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero Section -->
+        <section class="text-center mb-12 animate-fade-in">
+            <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-4">Deteksi Plagiarisme <span class="text-primary-600">Akurat & Cepat</span></h1>
+            <p class="text-lg sm:text-xl text-slate-600 max-w-3xl mx-auto mb-8">Pindai dokumen Anda terhadap jutaan paper akademik, jurnal, dan repositori web. Dibangun dengan arsitektur modern, open-source, dan gratis selamanya.</p>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <span class="inline-flex items-center gap-2 text-sm text-slate-500 bg-slate-50 px-3 py-1.5 rounded-full">
+                    <svg class="w-4 h-4 text-success-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    4 API Akademik
+                </span>
+                <span class="inline-flex items-center gap-2 text-sm text-slate-500 bg-slate-50 px-3 py-1.5 rounded-full">
+                    <svg class="w-4 h-4 text-primary-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    TF-IDF + N-gram
+                </span>
+                <span class="inline-flex items-center gap-2 text-sm text-slate-500 bg-slate-50 px-3 py-1.5 rounded-full">
+                    <svg class="w-4 h-4 text-warning-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    PostgreSQL + pgvector
+                </span>
+                <span class="inline-flex items-center gap-2 text-sm text-slate-500 bg-slate-50 px-3 py-1.5 rounded-full">
+                    <svg class="w-4 h-4 text-danger-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    100% Gratis
+                </span>
+            </div>
+        </section>
+
+        <!-- Tab Navigation -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="border-b border-slate-200">
+                <nav class="flex -mb-px" aria-label="Tabs">
+                    <button id="tabCheck" class="tab-btn active px-6 py-4 font-medium text-sm text-primary-600 border-b-2 border-primary-600" data-tab="check" aria-selected="true">Cek Plagiarisme</button>
+                    <button id="tabAdmin" class="tab-btn px-6 py-4 font-medium text-sm text-slate-500 hover:text-slate-700" data-tab="admin" aria-selected="false">Kelola Repositori (Admin)</button>
+                </nav>
+            </div>
+
+            <!-- Tab: Check Plagiarism -->
+            <div id="panelCheck" class="p-6 sm:p-8" role="tabpanel">
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <!-- Input Panel -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <!-- Text Input -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Teks untuk Diperiksa</label>
+                            <textarea id="textInput" rows="12" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all font-mono text-sm resize-y placeholder-slate-400" placeholder="Tempelkan teks di sini... (minimal 50 karakter)"></textarea>
+                            <div class="flex items-center justify-between mt-2">
+                                <span id="charCount" class="text-sm text-slate-500">0 karakter</span>
+                                <button id="clearText" class="text-sm text-primary-600 hover:text-primary-700 font-medium hidden">Bersihkan</button>
+                            </div>
+                        </div>
+
+                        <!-- File Upload -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Atau Unggah File</label>
+                            <div id="dropZone" class="drop-zone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center transition-all cursor-pointer relative" role="button" tabindex="0" aria-label="Drop zone for file upload">
+                                <input type="file" id="fileInput" class="absolute inset-0 opacity-0 cursor-pointer" accept=".pdf,.docx,.txt" aria-hidden="true">
+                                <div class="flex flex-col items-center gap-3">
+                                    <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                    <div>
+                                        <p class="text-slate-600">Seret & lepas file di sini, atau klik untuk memilih</p>
+                                        <p class="text-sm text-slate-400 mt-1">PDF, DOCX, TXT • Maks 10MB</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="fileInfo" class="mt-3 hidden">
+                                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <svg id="fileIcon" class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                        <div>
+                                            <p id="fileName" class="font-medium text-slate-900"></p>
+                                            <p id="fileSize" class="text-sm text-slate-500"></p>
+                                        </div>
+                                    </div>
+                                    <button id="removeFile" class="text-slate-400 hover:text-danger-600 transition-colors" aria-label="Hapus file">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Options -->
+                        <div class="flex flex-wrap items-center gap-4 p-4 bg-slate-50 rounded-xl">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="checkLocal" class="w-4 h-4 text-primary-600 border-slate-300 rounded focus:ring-primary-500 checked:bg-primary-600" checked>
+                                <label for="checkLocal" class="text-sm text-slate-700">Cek repositori lokal</label>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="checkWeb" class="w-4 h-4 text-primary-600 border-slate-300 rounded focus:ring-primary-500 checked:bg-primary-600" checked>
+                                <label for="checkWeb" class="text-sm text-slate-700">Cek sumber web & akademik</label>
+                            </div>
+                            <div class="flex items-center gap-2 ml-auto">
+                                <label for="sensitivity" class="text-sm text-slate-700">Sensitivitas:</label>
+                                <select id="sensitivity" class="w-36 px-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                    <option value="low">Rendah (Cepat)</option>
+                                    <option value="medium" selected>Sedang</option>
+                                    <option value="high">Tinggi (Teliti)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <button id="btnCheck" class="flex-1 sm:flex-none px-8 py-3.5 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-700 focus:ring-4 focus:ring-primary-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                                <svg class="w-5 h-5 mr-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                <span>Mulai Pemeriksaan</span>
+                            </button>
+                            <button id="btnExample" class="px-6 py-3.5 border border-slate-300 text-slate-700 font-medium rounded-xl hover:bg-slate-50 transition-colors">
+                                Coba Contoh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress / Status Panel -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-gradient-to-br from-primary-50 to-primary-100 rounded-2xl p-6 h-full sticky top-24">
+                            <h3 class="font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                Status Pemeriksaan
+                            </h3>
+                            <div id="progressCard" class="hidden space-y-4">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="text-slate-600">Progres</span>
+                                        <span id="progressPercent" class="font-medium text-primary-600">0%</span>
+                                    </div>
+                                    <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+                                        <div id="progressBar" class="progress-bar h-full bg-primary-600 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div id="progressSteps" class="space-y-2 text-sm">
+                                    <div class="flex items-center gap-2 text-slate-400" data-step="extract">
+                                        <div class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center step-indicator">1</div>
+                                        <span>Mengekstrak teks...</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-slate-400" data-step="search">
+                                        <div class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center step-indicator">2</div>
+                                        <span>Mencari sumber...</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-slate-400" data-step="match">
+                                        <div class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center step-indicator">3</div>
+                                        <span>Mencocokkan kemiripan...</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-slate-400" data-step="report">
+                                        <div class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center step-indicator">4</div>
+                                        <span>Menghasilkan laporan...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="idleState" class="text-center py-8">
+                                <svg class="w-16 h-16 mx-auto text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                <p class="text-slate-500">Siap memeriksa dokumen Anda</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Admin Repository -->
+            <div id="panelAdmin" class="p-6 sm:p-8 hidden" role="tabpanel">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">Manajemen Repositori Lokal</h2>
+                    <p class="text-slate-600">Unggah dokumen internal (skripsi, makalah, jurnal) ke database untuk dicocokkan dalam pemeriksaan mendatang. Dilindungi password admin.</p>
+                </div>
+
+                <!-- Auth Section -->
+                <div id="adminAuth" class="bg-white border border-slate-200 rounded-2xl p-6 max-w-md">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Autentikasi Admin</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Password Admin</label>
+                            <input type="password" id="adminPassword" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="Masukkan password admin">
+                        </div>
+                        <button id="btnAdminLogin" class="w-full px-4 py-2.5 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors">Masuk</button>
+                    </div>
+                    <p id="authError" class="mt-3 text-sm text-danger-600 hidden"></p>
+                </div>
+
+                <!-- Admin Panel (Hidden until auth) -->
+                <div id="adminPanel" class="hidden space-y-6">
+                    <!-- Upload Document -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6">
+                        <h3 class="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Tambah Dokumen Baru
+                        </h3>
+                        <form id="uploadForm" class="space-y-4">
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Judul</label>
+                                    <input type="text" id="docTitle" required class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="Contoh: Skripsi John Doe 2024">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Penulis</label>
+                                    <input type="text" id="docAuthor" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="Opsional">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Tahun</label>
+                                <input type="number" id="docYear" min="1900" max="2099" class="w-full sm:w-48 px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="2024">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">File Dokumen</label>
+                                <div id="adminDropZone" class="drop-zone border-2 border-dashed border-slate-300 rounded-xl p-6 text-center transition-all cursor-pointer relative">
+                                    <input type="file" id="adminFileInput" class="absolute inset-0 opacity-0 cursor-pointer" accept=".pdf,.docx,.txt" aria-hidden="true">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                        <p class="text-slate-600">Klik atau seret file (PDF, DOCX, TXT)</p>
+                                    </div>
+                                </div>
+                                <p id="adminFileName" class="mt-2 text-sm text-slate-500 hidden"></p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="docIsPublic" class="w-4 h-4 text-primary-600 border-slate-300 rounded focus:ring-primary-500">
+                                <label for="docIsPublic" class="text-sm text-slate-700">Tandai sebagai publik (bisa dilihat semua user)</label>
+                            </div>
+                            <button type="submit" class="px-6 py-2.5 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50">
+                                <svg class="w-5 h-5 mr-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                Unggah & Indeks
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Document List -->
+                    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Daftar Dokumen
+                            </h3>
+                            <button id="btnRefreshDocs" class="px-3 py-1.5 text-sm border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                Refresh
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full" id="docTable">
+                                <thead class="bg-slate-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Judul</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider hidden md:table-cell">Penulis</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider hidden lg:table-cell">Tahun</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="docTableBody" class="divide-y divide-slate-200">
+                                    <!-- Rows injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="docEmpty" class="p-8 text-center hidden">
+                            <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <p class="text-slate-500">Belum ada dokumen di repositori</p>
+                        </div>
+                        <div id="docLoading" class="p-8 text-center">
+                            <div class="inline-flex items-center gap-2 text-slate-500">
+                                <svg class="animate-spin h-5 w-5" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                                Memuat dokumen...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Results Modal / Section -->
+    <section id="resultsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden animate-fade-in">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Hasil Pemeriksaan</h2>
+                <p class="text-slate-600 mt-1" id="resultMeta"></p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="btnNewCheck" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">Cek Lagi</button>
+                <button id="btnDownloadReport" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors hidden">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Unduh Laporan
+                </button>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="summaryCards">
+            <!-- Injected by JS -->
+        </div>
+
+        <!-- Detail Tabs -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="border-b border-slate-200 overflow-x-auto">
+                <nav class="flex min-w-max" aria-label="Result tabs">
+                    <button class="result-tab-btn active px-6 py-4 font-medium text-sm text-primary-600 border-b-2 border-primary-600 whitespace-nowrap" data-result-tab="overview">Ringkasan</button>
+                    <button class="result-tab-btn px-6 py-4 font-medium text-sm text-slate-500 hover:text-slate-700 whitespace-nowrap" data-result-tab="sources">Sumber Terdeteksi</button>
+                    <button class="result-tab-btn px-6 py-4 font-medium text-sm text-slate-500 hover:text-slate-700 whitespace-nowrap" data-result-tab="document">Dokumen & Highlight</button>
+                    <button class="result-tab-btn px-6 py-4 font-medium text-sm text-slate-500 hover:text-slate-700 whitespace-nowrap" data-result-tab="sidebyside">Side-by-Side</button>
+                </nav>
+            </div>
+
+            <div class="p-6">
+                <!-- Overview Tab -->
+                <div id="resultOverview" class="result-tab-panel space-y-6">
+                    <div class="bg-slate-50 rounded-xl p-6">
+                        <h3 class="font-semibold text-slate-900 mb-4">Analisis Keseluruhan</h3>
+                        <div id="overviewContent" class="prose prose-slate max-w-none text-slate-700">
+                            <!-- Injected -->
+                        </div>
+                    </div>
+                    <div class="bg-primary-50 border border-primary-200 rounded-xl p-6">
+                        <h3 class="font-semibold text-primary-900 mb-3 flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Rekomendasi
+                        </h3>
+                        <div id="recommendations" class="text-primary-800 space-y-2">
+                            <!-- Injected -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sources Tab -->
+                <div id="resultSources" class="result-tab-panel hidden space-y-4">
+                    <div id="sourcesList" class="space-y-3">
+                        <!-- Injected -->
+                    </div>
+                    <div id="sourcesEmpty" class="text-center py-12 hidden">
+                        <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <p class="text-slate-500">Tidak ada sumber yang terdeteksi mirip</p>
+                    </div>
+                </div>
+
+                <!-- Document Tab -->
+                <div id="resultDocument" class="result-tab-panel hidden">
+                    <div class="bg-slate-50 rounded-xl p-4 mb-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-sm font-medium text-slate-700">Legenda Highlight:</span>
+                            <div class="flex items-center gap-4 text-sm">
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded highlight-low"></span> Rendah (&lt;30%)</span>
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded highlight-medium"></span> Sedang (30-60%)</span>
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded highlight-high"></span> Tinggi (&gt;60%)</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 text-sm text-slate-600">
+                            <span id="docStats">Memuat...</span>
+                        </div>
+                    </div>
+                    <div id="documentContent" class="prose prose-slate max-w-none scrollbar-thin max-h-[600px] overflow-y-auto p-4 bg-white border border-slate-200 rounded-xl">
+                        <!-- Injected -->
+                    </div>
+                </div>
+
+                <!-- Side-by-Side Tab -->
+                <div id="resultSideBySide" class="result-tab-panel hidden">
+                    <div class="grid lg:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 rounded-xl p-4">
+                            <h4 class="font-medium text-slate-900 mb-2">Dokumen Anda</h4>
+                            <div id="sideBySideOriginal" class="prose prose-slate max-w-none max-h-[500px] overflow-y-auto p-4 bg-white border border-slate-200 rounded-lg text-sm"></div>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-4">
+                            <h4 class="font-medium text-slate-900 mb-2">Sumber: <span id="sideBySideSourceTitle" class="font-normal text-slate-600">Pilih sumber</span></h4>
+                            <select id="sideBySideSelect" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm mb-3 focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                <option value="">Pilih sumber untuk dibandingkan</option>
+                            </select>
+                            <div id="sideBySideSource" class="prose prose-slate max-w-none max-h-[500px] overflow-y-auto p-4 bg-white border border-slate-200 rounded-lg text-sm"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2" aria-live="polite"></div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid md:grid-cols-3 gap-8 text-center md:text-left">
+                <div>
+                    <h3 class="font-semibold text-slate-900 mb-2">Open Source</h3>
+                    <p class="text-sm text-slate-500">Kode sumber tersedia di GitHub di bawah lisensi MIT. Kontribusi sangat diterima!</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-900 mb-2">Privasi</h3>
+                    <p class="text-sm text-slate-500">Dokumen Anda diproses secara lokal dan tidak disimpan secara permanen tanpa izin.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-900 mb-2">Teknologi</h3>
+                    <p class="text-sm text-slate-500">FastAPI • PostgreSQL + pgvector • TF-IDF • GitHub Pages • Hugging Face Spaces</p>
+                </div>
+            </div>
+            <div class="mt-8 pt-8 border-t border-slate-200 text-center text-sm text-slate-500">
+                <p>Dibangun dengan ❤️ untuk komunitas akademik Indonesia</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Configuration Script -->
+    <script>
+        // CONFIGURATION - UPDATE THESE FOR YOUR DEPLOYMENT
+        window.APP_CONFIG = {
+            API_BASE_URL: 'https://your-backend-url.hf.space', // UPDATE: Your Hugging Face Spaces / Render URL
+            CUSTOM_DOMAIN: 'plagiarism.yourdomain.com', // UPDATE: Your custom domain
+            ADMIN_PASSWORD_HASH: 'sha256:your_hashed_password_here', // UPDATE: Generate with `echo -n "yourpassword" | sha256sum`
+            MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
+            SUPPORTED_TYPES: ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain']
+        };
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
